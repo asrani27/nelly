@@ -22,8 +22,11 @@ class DashboardController extends Controller
             'diproses' => Pesanan::where('status_pesanan', 'diproses')->count(),
             'dikirim' => Pesanan::where('status_pesanan', 'dikirim')->count(),
             'total_selesai' => Pesanan::where('status_pesanan', 'selesai')->count(),
-            'omset_hari_ini' => (float) Pesanan::where('status_pesanan', 'selesai')
-                ->whereDate('tgl_pesanan', $today)
+            'omset_hari_ini' => (float) Pesanan::whereIn('status_pesanan', ['diproses', 'dikirim', 'selesai'])
+                ->where(function ($query) use ($today) {
+                    $query->whereDate('tgl_pesanan', $today)
+                        ->orWhereDate('updated_at', $today);
+                })
                 ->sum('total_bayar'),
             'total_produk' => Produk::count(),
             'stok_menipis' => Produk::where('stok', '<=', 10)->count(),

@@ -16,22 +16,29 @@ class DashboardController extends Controller
     {
         $today = Carbon::today();
         $thisMonth = Carbon::now()->startOfMonth();
+        $paidStatuses = ['diproses', 'dikirim', 'selesai'];
 
-        $totalOmset = (float) Pesanan::where('status_pesanan', 'selesai')->sum('total_bayar');
-        $omsetBulanIni = (float) Pesanan::where('status_pesanan', 'selesai')
-            ->where('tgl_pesanan', '>=', $thisMonth)
+        $totalOmset = (float) Pesanan::whereIn('status_pesanan', $paidStatuses)->sum('total_bayar');
+        $omsetBulanIni = (float) Pesanan::whereIn('status_pesanan', $paidStatuses)
+            ->where(function ($query) use ($thisMonth) {
+                $query->where('tgl_pesanan', '>=', $thisMonth)
+                    ->orWhere('updated_at', '>=', $thisMonth);
+            })
             ->sum('total_bayar');
-        $omsetHariIni = (float) Pesanan::where('status_pesanan', 'selesai')
-            ->whereDate('tgl_pesanan', $today)
+        $omsetHariIni = (float) Pesanan::whereIn('status_pesanan', $paidStatuses)
+            ->where(function ($query) use ($today) {
+                $query->whereDate('tgl_pesanan', $today)
+                    ->orWhereDate('updated_at', $today);
+            })
             ->sum('total_bayar');
 
-        $totalTransaksiSelesai = Pesanan::where('status_pesanan', 'selesai')->count();
+        $totalTransaksiSelesai = Pesanan::whereIn('status_pesanan', $paidStatuses)->count();
         $rataRataTransaksi = $totalTransaksiSelesai > 0 ? $totalOmset / $totalTransaksiSelesai : 0;
 
         // Top 5 Produk Terlaris
         $topProduk = DetailPesanan::join('pesanan', 'detail_pesanan.id_pesanan', '=', 'pesanan.id_pesanan')
             ->join('produk', 'detail_pesanan.id_produk', '=', 'produk.id_produk')
-            ->where('pesanan.status_pesanan', 'selesai')
+            ->whereIn('pesanan.status_pesanan', $paidStatuses)
             ->select('produk.nama_produk', DB::raw('SUM(detail_pesanan.jumlah) as total_qty'))
             ->groupBy('produk.id_produk', 'produk.nama_produk')
             ->orderByDesc('total_qty')
@@ -44,7 +51,7 @@ class DashboardController extends Controller
         for ($i = 13; $i >= 0; $i--) {
             $day = Carbon::now()->subDays($i);
             $chartLabels[] = $day->format('d M');
-            $val = Pesanan::where('status_pesanan', 'selesai')
+            $val = Pesanan::whereIn('status_pesanan', $paidStatuses)
                 ->whereDate('tgl_pesanan', $day->toDateString())
                 ->sum('total_bayar');
             $chartValues[] = (float) $val;

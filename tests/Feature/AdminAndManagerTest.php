@@ -103,3 +103,89 @@ test('manager can access dashboard, clustering, and export reports', function ()
     $csvRes->assertStatus(200);
     expect($csvRes->headers->get('content-type'))->toContain('text/csv');
 });
+
+test('manager dashboard calculates today and monthly revenue from paid and completed orders', function () {
+    Pesanan::query()->delete();
+
+    $pelanggan = User::where('username', 'pelanggan')->first();
+    $now = now();
+
+    // Paid orders today (diproses + dikirim) and completed order from last month updated today
+    Pesanan::create([
+        'nomor_pesanan' => 'SR-TEST-TODAY-1',
+        'id_user' => $pelanggan->id_user,
+        'id_wilayah' => 1,
+        'tgl_pesanan' => $now,
+        'total_harga_produk' => 40000,
+        'ongkir' => 10000,
+        'total_bayar' => 50000,
+        'alamat_tujuan' => 'Banjarbaru',
+        'telepon_penerima' => '081234567890',
+        'status_pesanan' => 'diproses',
+    ]);
+
+    Pesanan::create([
+        'nomor_pesanan' => 'SR-TEST-TODAY-2',
+        'id_user' => $pelanggan->id_user,
+        'id_wilayah' => 1,
+        'tgl_pesanan' => $now,
+        'total_harga_produk' => 65000,
+        'ongkir' => 10000,
+        'total_bayar' => 75000,
+        'alamat_tujuan' => 'Banjarbaru',
+        'telepon_penerima' => '081234567890',
+        'status_pesanan' => 'dikirim',
+    ]);
+
+    Pesanan::create([
+        'nomor_pesanan' => 'SR-TEST-PREV-COMPLETED-TODAY',
+        'id_user' => $pelanggan->id_user,
+        'id_wilayah' => 1,
+        'tgl_pesanan' => $now->copy()->subMonth(),
+        'total_harga_produk' => 90000,
+        'ongkir' => 10000,
+        'total_bayar' => 100000,
+        'alamat_tujuan' => 'Banjarbaru',
+        'telepon_penerima' => '081234567890',
+        'status_pesanan' => 'selesai',
+        'updated_at' => $now,
+    ]);
+
+    // Unpaid / canceled orders today must NOT be counted
+    Pesanan::create([
+        'nomor_pesanan' => 'SR-TEST-PENDING',
+        'id_user' => $pelanggan->id_user,
+        'id_wilayah' => 1,
+        'tgl_pesanan' => $now,
+        'total_harga_produk' => 20000,
+        'ongkir' => 10000,
+        'total_bayar' => 30000,
+        'alamat_tujuan' => 'Banjarbaru',
+        'telepon_penerima' => '081234567890',
+        'status_pesanan' => 'pending',
+    ]);
+
+    Pesanan::create([
+        'nomor_pesanan' => 'SR-TEST-CANCELED',
+        'id_user' => $pelanggan->id_user,
+        'id_wilayah' => 1,
+        'tgl_pesanan' => $now,
+        'total_harga_produk' => 20000,
+        'ongkir' => 10000,
+        'total_bayar' => 30000,
+        'alamat_tujuan' => 'Banjarbaru',
+        'telepon_penerima' => '081234567890',
+        'status_pesanan' => 'dibatalkan',
+    ]);
+
+    $manager = User::where('username', 'manager')->first();
+    $this->actingAs($manager);
+
+    $response = $this->get('/manager/dashboard');
+
+    $response->assertStatus(200);
+    $response->assertViewHas('omsetHariIni', 225000.0);
+    $response->assertViewHas('omsetBulanIni', 225000.0);
+    $response->assertViewHas('totalOmset', 225000.0);
+    $response->assertSee('Rp 225.000');
+});
