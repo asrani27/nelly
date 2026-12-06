@@ -18,7 +18,7 @@
                 <tr>
                     <th class="ps-3" style="width: 60px;">No</th>
                     <th>Nama Kategori</th>
-                    <th>Slug URL</th>
+                    <th>Jenis</th>
                     <th>Jumlah Produk</th>
                     <th class="text-end pe-3" style="width: 140px;">Aksi</th>
                 </tr>
