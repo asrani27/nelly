@@ -24,9 +24,6 @@
                     <th>Nama Pelanggan</th>
                     <th>Kontak / WhatsApp</th>
                     <th>Alamat Pengiriman</th>
-                    <th>Total Transaksi Selesai</th>
-                    <th>Total Belanja (LTV)</th>
-                    <th>Terdaftar Sejak</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,17 +40,9 @@
                                 {{ $p->alamat ?? '-' }}
                             </span>
                         </td>
-                        <td>
-                            <span class="badge bg-primary">{{ $p->total_pesanan_selesai }} Selesai</span>
-                            <small class="text-muted d-block">Dari {{ $p->total_pesanan }} total order</small>
-                        </td>
-                        <td class="fw-bold text-success">
-                            Rp {{ number_format((float)$p->total_belanja, 0, ',', '.') }}
-                        </td>
-                        <td>{{ $p->created_at ? $p->created_at->format('d/m/Y') : '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center py-4 text-muted">Belum ada pelanggan terdaftar.</td></tr>
+                    <tr><td colspan="4" class="text-center py-4 text-muted">Belum ada pelanggan terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>
