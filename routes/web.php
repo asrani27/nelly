@@ -16,6 +16,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manager\ClusteringController as ManagerClusteringController;
 use App\Http\Controllers\Manager\DashboardController as ManagerDashboardController;
 use App\Http\Controllers\Manager\LaporanController as ManagerLaporanController;
+use App\Http\Controllers\Manager\PegawaiController as ManagerPegawaiController;
 use Illuminate\Support\Facades\Route;
 
 // Public & Customer Routes
@@ -80,6 +81,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Manager / Owner Routes
 Route::middleware(['auth', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {
     Route::get('/dashboard', [ManagerDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/pegawai', [ManagerPegawaiController::class, 'index'])->name('pegawai.index');
+    Route::post('/pegawai', [ManagerPegawaiController::class, 'store'])->name('pegawai.store');
+    Route::put('/pegawai/{pegawai}', [ManagerPegawaiController::class, 'update'])->name('pegawai.update');
+    Route::delete('/pegawai/{pegawai}', [ManagerPegawaiController::class, 'destroy'])->name('pegawai.destroy');
 
     Route::get('/clustering', [ManagerClusteringController::class, 'index'])->name('clustering.index');
     Route::post('/clustering/proses', [ManagerClusteringController::class, 'process'])->name('clustering.process');

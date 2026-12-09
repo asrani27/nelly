@@ -13,6 +13,14 @@
                 <i class="bi bi-graph-up me-2"></i> Dashboard Analytics
             </a>
         </li>
+
+        <li class="nav-header text-uppercase text-secondary small fw-bold mt-3 mb-2 px-2">Manajemen Toko</li>
+        <li class="nav-item">
+            <a href="{{ route('manager.pegawai.index') }}" class="nav-link {{ request()->routeIs('manager.pegawai*') ? 'active' : '' }}">
+                <i class="bi bi-people-fill me-2"></i> Data Pegawai
+            </a>
+        </li>
+
         <li class="nav-header text-uppercase text-secondary small fw-bold mt-3 mb-2 px-2">Data Mining K-Means</li>
         <li class="nav-item">
             <a href="{{ route('manager.clustering.index') }}" class="nav-link {{ request()->routeIs('manager.clustering.index') || request()->routeIs('manager.clustering.process') ? 'active' : '' }}">

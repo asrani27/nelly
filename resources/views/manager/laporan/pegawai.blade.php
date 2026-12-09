@@ -5,6 +5,15 @@
 
 @section('content')
 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+        <div>
+            <h6 class="fw-bold mb-0">Filter &amp; Cetak Laporan Data Pegawai</h6>
+            <small class="text-muted">Cetak rekapitulasi resmi ber-kop surat atau unduh ke format CSV/Excel</small>
+        </div>
+        <a href="{{ route('manager.pegawai.index') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            <i class="bi bi-people-fill me-1"></i> Kelola Data Pegawai
+        </a>
+    </div>
     <form action="{{ route('manager.laporan.pegawai') }}" method="GET" class="row g-3 align-items-end">
         <div class="col-md-4">
             <label class="form-label small fw-semibold">Jabatan / Divisi</label>
