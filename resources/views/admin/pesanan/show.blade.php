@@ -18,13 +18,20 @@
             <div class="row g-3 small mb-4">
                 <div class="col-md-6">
                     <strong class="text-muted d-block">Pembeli:</strong>
-                    <div>{{ $pesanan->user?->nama_lengkap }} ({{ $pesanan->user?->email }})</div>
+                    <div>
+                        {{ $pesanan->nama_pembeli_label }}
+                        @if($pesanan->user?->email)
+                            ({{ $pesanan->user->email }})
+                        @endif
+                    </div>
                     <div>WA: <strong>{{ $pesanan->telepon_penerima }}</strong></div>
                 </div>
                 <div class="col-md-6">
-                    <strong class="text-muted d-block">Alamat Kirim:</strong>
+                    <strong class="text-muted d-block">{{ $pesanan->isOffline() ? 'Jenis Transaksi:' : 'Alamat Kirim:' }}</strong>
                     <div>{{ $pesanan->alamat_tujuan }}</div>
-                    <div>Kec. {{ $pesanan->wilayah?->kecamatan ?? '-' }}</div>
+                    @if(! $pesanan->isOffline())
+                        <div>Kec. {{ $pesanan->wilayah?->kecamatan ?? '-' }}</div>
+                    @endif
                 </div>
                 @if($pesanan->catatan_pesanan)
                     <div class="col-12 bg-light p-2 rounded">
@@ -100,8 +107,16 @@
         </div>
 
         <div class="card border-0 shadow-sm rounded-3 bg-white p-4">
-            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card text-success me-1"></i> Data Bukti Bayar</h6>
-            @if($pesanan->konfirmasiPembayaran)
+            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card text-success me-1"></i> Data Pembayaran</h6>
+            @if($pesanan->isOffline())
+                <div class="small mb-2"><strong>Kanal:</strong> <span class="badge bg-dark">Kasir / Offline</span></div>
+                <div class="small mb-2"><strong>Metode Bayar:</strong> {{ $pesanan->metode_pembayaran_label }}</div>
+                <div class="small mb-2"><strong>Uang Diterima:</strong> {{ $pesanan->uang_diterima_rupiah }}</div>
+                <div class="small mb-3"><strong>Kembalian:</strong> {{ $pesanan->kembalian_rupiah }}</div>
+                <a href="{{ route('admin.kasir.struk', $pesanan->id_pesanan) }}" class="btn btn-sm btn-dark w-100">
+                    <i class="bi bi-printer me-1"></i> Cetak Struk Kasir
+                </a>
+            @elseif($pesanan->konfirmasiPembayaran)
                 <div class="small mb-2"><strong>Bank Tujuan:</strong> {{ $pesanan->konfirmasiPembayaran->bank?->nama_bank }}</div>
                 <div class="small mb-2"><strong>Pengirim:</strong> {{ $pesanan->konfirmasiPembayaran->nama_pengirim }} ({{ $pesanan->konfirmasiPembayaran->bank_asal }})</div>
                 <div class="small mb-2"><strong>Jumlah:</strong> {{ $pesanan->konfirmasiPembayaran->jumlah_transfer_rupiah }}</div>

@@ -37,6 +37,11 @@
 
         <li class="nav-header text-uppercase text-secondary small fw-bold mt-3 mb-2 px-2">Transaksi Toko</li>
         <li class="nav-item">
+            <a href="{{ route('admin.kasir.index') }}" class="nav-link {{ request()->routeIs('admin.kasir*') ? 'active' : '' }}">
+                <i class="bi bi-calculator me-2"></i> Kasir / Penjualan Offline
+            </a>
+        </li>
+        <li class="nav-item">
             <a href="{{ route('admin.pesanan.index') }}" class="nav-link {{ request()->routeIs('admin.pesanan*') ? 'active' : '' }}">
                 <i class="bi bi-receipt-cutoff me-2"></i> Data Pesanan
             </a>

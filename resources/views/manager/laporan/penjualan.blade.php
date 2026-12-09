@@ -7,13 +7,21 @@
 <!-- Filter & Action Card -->
 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
     <form action="{{ route('manager.laporan.penjualan') }}" method="GET" class="row g-3 align-items-end">
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label small fw-semibold">Tanggal Mulai</label>
             <input type="date" name="start_date" class="form-control" value="{{ $startDate }}">
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label small fw-semibold">Tanggal Selesai</label>
             <input type="date" name="end_date" class="form-control" value="{{ $endDate }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Kanal Transaksi</label>
+            <select name="jenis" class="form-select">
+                <option value="semua" {{ $jenis === 'semua' ? 'selected' : '' }}>Semua Kanal</option>
+                <option value="online" {{ $jenis === 'online' ? 'selected' : '' }}>Online</option>
+                <option value="offline" {{ $jenis === 'offline' ? 'selected' : '' }}>Offline (Kasir)</option>
+            </select>
         </div>
         <div class="col-md-2">
             <label class="form-label small fw-semibold">Status Pesanan</label>
@@ -74,6 +82,7 @@
                 <tr>
                     <th class="ps-3" style="width: 40px;">No</th>
                     <th>Nomor Pesanan</th>
+                    <th>Kanal</th>
                     <th>Tanggal</th>
                     <th>Pelanggan</th>
                     <th class="text-center">Item</th>
@@ -88,8 +97,13 @@
                     <tr>
                         <td class="ps-3">{{ $idx + 1 }}</td>
                         <td><code>{{ $p->nomor_pesanan }}</code></td>
+                        <td>
+                            <span class="badge {{ $p->isOffline() ? 'bg-dark' : 'bg-light text-dark border' }}">
+                                {{ $p->isOffline() ? 'Offline' : 'Online' }}
+                            </span>
+                        </td>
                         <td>{{ $p->tgl_pesanan->format('d/m/Y H:i') }}</td>
-                        <td class="fw-semibold">{{ $p->user?->nama_lengkap ?? '-' }}</td>
+                        <td class="fw-semibold">{{ $p->nama_pembeli_label }}</td>
                         <td class="text-center">{{ $p->total_item }} pcs</td>
                         <td class="text-end">{{ $p->ongkir_rupiah }}</td>
                         <td class="text-end">{{ $p->total_harga_produk_rupiah }}</td>
@@ -97,7 +111,7 @@
                         <td>{!! $p->status_badge !!}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="text-center py-4 text-muted">Tidak ada transaksi dalam periode ini.</td></tr>
+                    <tr><td colspan="10" class="text-center py-4 text-muted">Tidak ada transaksi dalam periode ini.</td></tr>
                 @endforelse
             </tbody>
         </table>

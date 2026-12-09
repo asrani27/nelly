@@ -27,6 +27,7 @@ class LaporanController extends Controller
         $startDate = $request->query('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
         $endDate = $request->query('end_date', Carbon::now()->format('Y-m-d'));
         $status = $request->query('status', 'selesai');
+        $jenis = $request->filled('jenis') ? $request->string('jenis')->toString() : 'semua';
 
         $query = Pesanan::with(['user', 'wilayah'])
             ->withCount(['detailPesanan as total_item' => fn ($q) => $q->select(DB::raw('COALESCE(SUM(jumlah), 0)'))])
@@ -34,6 +35,10 @@ class LaporanController extends Controller
 
         if ($status !== 'semua') {
             $query->where('status_pesanan', $status);
+        }
+
+        if (in_array($jenis, ['online', 'offline'], true)) {
+            $query->where('jenis_transaksi', $jenis);
         }
 
         $pesanan = $query->latest('tgl_pesanan')->get();
@@ -50,15 +55,30 @@ class LaporanController extends Controller
             $rows = [];
             $no = 1;
             foreach ($pesanan as $p) {
-                $rows[] = [$no++, $p->nomor_pesanan, $p->tgl_pesanan->format('d/m/Y H:i'), $p->user?->nama_lengkap ?? '-', $p->total_item, (float) $p->ongkir, (float) $p->total_harga_produk, (float) $p->total_bayar, $p->status_label];
+                $rows[] = [
+                    $no++,
+                    $p->nomor_pesanan,
+                    $p->isOffline() ? 'Offline (Kasir)' : 'Online',
+                    $p->tgl_pesanan->format('d/m/Y H:i'),
+                    $p->nama_pembeli_label,
+                    $p->total_item,
+                    (float) $p->ongkir,
+                    (float) $p->total_harga_produk,
+                    (float) $p->total_bayar,
+                    $p->status_label,
+                ];
             }
 
-            return $this->csvService->download("Laporan_Penjualan_{$startDate}_{$endDate}.csv", ['No', 'Nomor Pesanan', 'Tanggal Transaksi', 'Nama Pelanggan', 'Total Item', 'Ongkir', 'Subtotal', 'Total Bayar', 'Status'], $rows);
+            return $this->csvService->download(
+                "Laporan_Penjualan_{$startDate}_{$endDate}.csv",
+                ['No', 'Nomor Pesanan', 'Kanal', 'Tanggal Transaksi', 'Nama Pelanggan', 'Total Item', 'Ongkir', 'Subtotal', 'Total Bayar', 'Status'],
+                $rows
+            );
         }
 
         $view = $request->boolean('print') ? 'manager.laporan.penjualan_print' : 'manager.laporan.penjualan';
 
-        return view($view, compact('pesanan', 'summary', 'startDate', 'endDate', 'status'));
+        return view($view, compact('pesanan', 'summary', 'startDate', 'endDate', 'status', 'jenis'));
     }
 
     public function pemesanan(Request $request): View|Response
@@ -68,6 +88,7 @@ class LaporanController extends Controller
         $status = $request->query('status', 'semua');
 
         $query = Pesanan::with(['user', 'wilayah'])
+            ->where('jenis_transaksi', 'online')
             ->whereBetween('tgl_pesanan', [Carbon::parse($startDate)->startOfDay(), Carbon::parse($endDate)->endOfDay()]);
 
         if ($status !== 'semua') {

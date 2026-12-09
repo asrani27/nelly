@@ -29,12 +29,19 @@
     </a>
 </div>
 
-<!-- Search -->
+<!-- Search & Channel Filter -->
 <div class="card border-0 shadow-sm rounded-3 p-3 bg-white mb-3">
     <form action="{{ route('admin.pesanan.index') }}" method="GET" class="row g-2">
         <input type="hidden" name="status" value="{{ request('status') }}">
-        <div class="col-md-10">
+        <div class="col-md-7">
             <input type="text" name="q" class="form-control form-control-sm" placeholder="Cari nomor pesanan, nama pelanggan, atau no telepon..." value="{{ request('q') }}">
+        </div>
+        <div class="col-md-3">
+            <select name="jenis" class="form-select form-select-sm">
+                <option value="">Semua Kanal (Online &amp; Kasir)</option>
+                <option value="online" {{ request('jenis') === 'online' ? 'selected' : '' }}>Pesanan Online</option>
+                <option value="offline" {{ request('jenis') === 'offline' ? 'selected' : '' }}>Kasir / Offline</option>
+            </select>
         </div>
         <div class="col-md-2">
             <button type="submit" class="btn btn-primary btn-sm w-100">Cari Pesanan</button>
@@ -61,22 +68,39 @@
                     <tr>
                         <td class="ps-3">
                             <code class="fw-bold">{{ $p->nomor_pesanan }}</code>
+                            <div class="mt-1">
+                                @if($p->isOffline())
+                                    <span class="badge bg-dark" style="font-size: 10px;">Offline / Kasir</span>
+                                @else
+                                    <span class="badge bg-light text-dark border" style="font-size: 10px;">Online</span>
+                                @endif
+                            </div>
                             @if($p->nomor_resi)
                                 <div class="text-muted" style="font-size: 11px;">Resi: {{ $p->nomor_resi }}</div>
                             @endif
                         </td>
                         <td>{{ $p->tgl_pesanan->format('d/m/Y H:i') }}</td>
                         <td>
-                            <div class="fw-semibold">{{ $p->user?->nama_lengkap ?? 'Pelanggan' }}</div>
+                            <div class="fw-semibold">{{ $p->nama_pembeli_label }}</div>
                             <div class="text-muted" style="font-size: 11px;">{{ $p->telepon_penerima }}</div>
                         </td>
                         <td>
-                            <div>{{ $p->wilayah?->kecamatan ?? '-' }}</div>
-                            <small class="text-muted" style="font-size: 11px;">Ongkir: {{ $p->ongkir_rupiah }}</small>
+                            @if($p->isOffline())
+                                <div>Pembelian di Toko</div>
+                                <small class="text-muted" style="font-size: 11px;">{{ $p->metode_pembayaran_label }}</small>
+                            @else
+                                <div>{{ $p->wilayah?->kecamatan ?? '-' }}</div>
+                                <small class="text-muted" style="font-size: 11px;">Ongkir: {{ $p->ongkir_rupiah }}</small>
+                            @endif
                         </td>
                         <td class="fw-bold text-danger">{{ $p->total_bayar_rupiah }}</td>
                         <td>{!! $p->status_badge !!}</td>
                         <td class="text-end pe-3">
+                            @if($p->isOffline())
+                                <a href="{{ route('admin.kasir.struk', $p->id_pesanan) }}" class="btn btn-sm btn-outline-dark me-1" title="Cetak Struk">
+                                    <i class="bi bi-printer"></i>
+                                </a>
+                            @endif
                             <a href="{{ route('admin.pesanan.show', $p->id_pesanan) }}" class="btn btn-sm btn-outline-primary px-3">
                                 Kelola &rarr;
                             </a>

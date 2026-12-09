@@ -19,10 +19,15 @@ class PesananController extends Controller
             $query->where('status_pesanan', $request->query('status'));
         }
 
+        if ($request->filled('jenis') && in_array($request->query('jenis'), ['online', 'offline'], true)) {
+            $query->where('jenis_transaksi', $request->query('jenis'));
+        }
+
         if ($request->filled('q')) {
             $s = '%'.$request->query('q').'%';
             $query->where(function ($q) use ($s) {
                 $q->where('nomor_pesanan', 'like', $s)
+                    ->orWhere('nama_pembeli', 'like', $s)
                     ->orWhere('telepon_penerima', 'like', $s)
                     ->orWhereHas('user', function ($qu) use ($s) {
                         $qu->where('nama_lengkap', 'like', $s);

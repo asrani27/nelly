@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BankController as AdminBankController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\KasirController as AdminKasirController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
 use App\Http\Controllers\Admin\PelangganController as AdminPelangganController;
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
@@ -71,6 +72,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{id}', [AdminPesananController::class, 'show'])->name('pesanan.show');
     Route::post('/pesanan/{id}/status', [AdminPesananController::class, 'updateStatus'])->name('pesanan.status');
+
+    Route::get('/kasir', [AdminKasirController::class, 'index'])->name('kasir.index');
+    Route::post('/kasir', [AdminKasirController::class, 'store'])->name('kasir.store');
+    Route::get('/kasir/{pesanan}/struk', [AdminKasirController::class, 'struk'])->name('kasir.struk');
 
     Route::get('/verifikasi-pembayaran', [AdminVerifikasiController::class, 'index'])->name('verifikasi.index');
     Route::post('/verifikasi-pembayaran/{id}', [AdminVerifikasiController::class, 'verify'])->name('verifikasi.process');

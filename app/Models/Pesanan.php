@@ -16,14 +16,27 @@ class Pesanan extends Model
 
     protected $primaryKey = 'id_pesanan';
 
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'jenis_transaksi' => 'online',
+        'metode_pembayaran' => 'transfer',
+    ];
+
     protected $fillable = [
         'nomor_pesanan',
+        'jenis_transaksi',
         'id_user',
+        'nama_pembeli',
         'id_wilayah',
         'tgl_pesanan',
         'total_harga_produk',
         'ongkir',
         'total_bayar',
+        'metode_pembayaran',
+        'uang_diterima',
+        'kembalian',
         'alamat_tujuan',
         'telepon_penerima',
         'catatan_pesanan',
@@ -39,6 +52,8 @@ class Pesanan extends Model
             'total_harga_produk' => 'decimal:2',
             'ongkir' => 'decimal:2',
             'total_bayar' => 'decimal:2',
+            'uang_diterima' => 'decimal:2',
+            'kembalian' => 'decimal:2',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];
@@ -64,6 +79,34 @@ class Pesanan extends Model
         return $this->hasOne(KonfirmasiPembayaran::class, 'id_pesanan', 'id_pesanan');
     }
 
+    public function isOffline(): bool
+    {
+        return $this->jenis_transaksi === 'offline';
+    }
+
+    public function getNamaPembeliLabelAttribute(): string
+    {
+        if (! empty($this->nama_pembeli)) {
+            return $this->nama_pembeli;
+        }
+
+        if ($this->user?->nama_lengkap) {
+            return $this->user->nama_lengkap;
+        }
+
+        return $this->isOffline() ? 'Pelanggan Umum' : '-';
+    }
+
+    public function getMetodePembayaranLabelAttribute(): string
+    {
+        return match ($this->metode_pembayaran) {
+            'tunai' => 'Tunai (Cash)',
+            'qris' => 'QRIS',
+            'transfer' => 'Transfer Bank',
+            default => strtoupper((string) $this->metode_pembayaran),
+        };
+    }
+
     public function getTotalHargaProdukRupiahAttribute(): string
     {
         return 'Rp '.number_format((float) $this->total_harga_produk, 0, ',', '.');
@@ -77,6 +120,16 @@ class Pesanan extends Model
     public function getTotalBayarRupiahAttribute(): string
     {
         return 'Rp '.number_format((float) $this->total_bayar, 0, ',', '.');
+    }
+
+    public function getUangDiterimaRupiahAttribute(): string
+    {
+        return 'Rp '.number_format((float) ($this->uang_diterima ?? $this->total_bayar), 0, ',', '.');
+    }
+
+    public function getKembalianRupiahAttribute(): string
+    {
+        return 'Rp '.number_format((float) ($this->kembalian ?? 0), 0, ',', '.');
     }
 
     public function getStatusBadgeAttribute(): string
