@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\ClusteringDetail;
 use App\Models\Kategori;
+use App\Models\Pegawai;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\User;
@@ -161,5 +162,58 @@ class LaporanController extends Controller
         $view = $request->boolean('print') ? 'manager.laporan.pelanggan_print' : 'manager.laporan.pelanggan';
 
         return view($view, compact('pelanggan'));
+    }
+
+    public function pegawai(Request $request): View|Response
+    {
+        $jabatan = $request->filled('jabatan') ? $request->string('jabatan')->toString() : 'semua';
+        $status = $request->filled('status') ? $request->string('status')->toString() : 'semua';
+
+        $query = Pegawai::query();
+
+        if ($jabatan !== 'semua') {
+            $query->where('jabatan', $jabatan);
+        }
+
+        if ($status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        $pegawai = $query->orderBy('kode_pegawai')->get();
+        $jabatanList = Pegawai::query()->select('jabatan')->distinct()->orderBy('jabatan')->pluck('jabatan');
+
+        $summary = [
+            'total_pegawai' => $pegawai->count(),
+            'pegawai_aktif' => $pegawai->where('status', 'aktif')->count(),
+            'pegawai_nonaktif' => $pegawai->where('status', 'nonaktif')->count(),
+            'total_jabatan' => $pegawai->pluck('jabatan')->unique()->count(),
+        ];
+
+        if ($request->query('export') === 'csv') {
+            $rows = [];
+            $no = 1;
+            foreach ($pegawai as $p) {
+                $rows[] = [
+                    $no++,
+                    $p->kode_pegawai,
+                    $p->nama_pegawai,
+                    $p->jabatan,
+                    $p->telepon ?? '-',
+                    $p->alamat ?? '-',
+                    $p->tgl_masuk->format('d/m/Y'),
+                    ucfirst($p->status),
+                ];
+            }
+
+            return $this->csvService->download(
+                'Laporan_Data_Pegawai.csv',
+                ['No', 'Kode Pegawai', 'Nama Pegawai', 'Jabatan', 'No. Telepon', 'Alamat', 'Tanggal Masuk', 'Status'],
+                $rows
+            );
+        }
+
+        $view = $request->boolean('print') ? 'manager.laporan.pegawai_print' : 'manager.laporan.pegawai';
+
+        return view($view, compact('pegawai', 'jabatanList', 'jabatan', 'status', 'summary'));
     }
 }

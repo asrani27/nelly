@@ -46,6 +46,11 @@
                 <i class="bi bi-person-lines-fill me-2"></i> Laporan Pelanggan (LTV)
             </a>
         </li>
+        <li class="nav-item">
+            <a href="{{ route('manager.laporan.pegawai') }}" class="nav-link {{ request()->routeIs('manager.laporan.pegawai*') ? 'active' : '' }}">
+                <i class="bi bi-person-badge me-2"></i> Laporan Data Pegawai
+            </a>
+        </li>
     </ul>
 
     <hr class="border-secondary">

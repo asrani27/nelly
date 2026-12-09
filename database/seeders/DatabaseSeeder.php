@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             SvgAssetSeeder::class,
             RoleAndUserSeeder::class,
             MasterDataSeeder::class,
+            PegawaiSeeder::class,
             ProdukSeeder::class,
             OrderSeeder::class,
         ]);

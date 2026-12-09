@@ -90,4 +90,5 @@ Route::middleware(['auth', 'role:manager'])->prefix('manager')->name('manager.')
     Route::get('/laporan/pemesanan', [ManagerLaporanController::class, 'pemesanan'])->name('laporan.pemesanan');
     Route::get('/laporan/stok-klaster', [ManagerLaporanController::class, 'stokKlaster'])->name('laporan.stok_klaster');
     Route::get('/laporan/pelanggan', [ManagerLaporanController::class, 'pelanggan'])->name('laporan.pelanggan');
+    Route::get('/laporan/pegawai', [ManagerLaporanController::class, 'pegawai'])->name('laporan.pegawai');
 });
